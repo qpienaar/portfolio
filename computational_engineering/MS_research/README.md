@@ -1,60 +1,38 @@
-# MS Research: Comparison of Mesh Based and CSG based Particle Transport Simulations
+# MS Research
+
+This folder contains example code from my MS research, “Constructive Solid Geometry and Boundary Representation Modeling and Simulation for Nuclear Fission and Fusion,” as described in my [master’s thesis](Quinten_MS_Thesis.pdf).
 
 ## Overview
 
-Particle transport simulations in the Nuclear community broadly rely on Constructive Solid Geometry (CSG) modeling
-regimes. Although these regimes offer cheap particle localization computations, they prove a bottleneck for complex
-geometry construction often demanded in next generation nuclear reactors. PUMI PIC, 
-offers the capability for GPU accelerated particle transport simulations based on boundary repersentation (BREP) geometry. My ongoing research
-seeks to develop a robust pipeline to convert CSG geometry to BREP geometry, before conducting a thorough analysis
-on performance and accuracy discrepancies between BREP mesh based particle transport simulations and traditional CSG based simulations.
+For decades, simulation and modeling in the nuclear community have coalesced around the use of constructive solid geometry, or CSG, as their solid modeling kernel. However, fusion and advanced fission reactors are difficult to describe with CSG, and are therefore generally modeled with a boundary representation, or BREP, modeling kernel. Nevertheless, many advanced nuclear simulation codes such as OpenMC and MCNP rely on CSG representations, which presents a barrier for those conducting BREP-based modeling. Recent developments performing GPU acceleration of neutronics on unstructured meshes have begun to make BREP a feasible alternative to CSG for advanced nuclear simulation, and have led to a number of works comparing the benefits and drawbacks of CSG and BREP neutronics [4, 5, 6]. However, obtaining representations of a reactor in both CSG and BREP to conduct experimentation can be challenging, and many legacy reactor models exist solely in a CSG representation. This work presents a custom CSG to BREP conversion tool, QReverse, built off of the open-source GEOUNED CSG to BREP converter, with improvements to surface parameterization and construction, lattice handling, degenerate topology detection and repair, and material-wise solid fusion [7, 8]. QReverse is demonstrated on the C5CE model, and a partitioning strategy for converting large-scale models, developed through work on the ITER C-model, is described [9, 10]. Additionally, a comparison between CSG and mesh-based neutronics on C5CE is conducted with OpenMC and PUMI-Tally, and coupled neutronics-finite element simulation is demonstrated with MFEM [11, 12, 13]. It was discovered that QReverse can convert simple CSG models with high accuracy, and volumetric error introduced in mesh generation can lead to disagreement between mesh and CSG neutronics. Finally, multiphysics simulation revealed that mesh-based neutronics better preserves the spatial distribution of neutronic quantities, such as neutron heating, than material-integrated CSG tallies.
 
-## Research Questions
+## Directory layout
 
-- What are the performance and accuracy tradeoffs between conducting particle transport simulations on CSG based geometry and BREP basded geometry?
-- Can a robust pipeline be constructed which can move from a CSG based geometry, to a BREP based geometry and simulation?
+The top level contains the C5CE OpenMC inputs, the reference STEP model, and the Gmsh script. `csg-to-step/` contains the fused STEP converter and its inputs. `mesh-06/particles_10000/` contains archived run logs and tally summaries. `heat-transfer/` contains the MFEM solver and the VTU converter.
 
-## Technical Approach
+## Replicate the 6-point C5CE neutron-heating case
 
-1. Develop a reliable method to convert from CSG geometry to BREP geometry
-2. Develop a suite of test geometries which are equivallently repersented in CSG and BREP
-3. Conduct equivalent particle transport simulations with traditional CSG based methods and GPU accelerated BREP based methods
-4. Analyze performance and accuracy discrepancies between CSG based simulations and BREP based simulations
-5. Compile findings into a thesis report
+Run the following six steps from this directory. You’ll need GeoUNED, the Gmsh Python module, the Omega_h CLI, PUMITally-enabled OpenMC, and an ENDF/B-VIII.0 HDF5 cross-section library. The C++ tools require CMake, a C++17 compiler, MFEM, VTK, and HDF5 C++ libraries.
 
-## Tools
+### 1. Convert OpenMC CSG to fused STEP
 
-1. Conversion utility  https://geouned-org.github.io/GEOUNED/dev/index.html
-2. Meshing             https://www.simmetrix.com/index.php/about-us
-3. BREP simulation     https://github.com/SCOREC/pumi-pic
-
-## Thesis and 6-point C5CE sample
-
-The [master’s thesis](Quinten_MS_Thesis.pdf) presents the results and plots. The files here show one complete example from the workflow, a 10,000-particle continuous-energy neutron heating run on the 6-point C5CE mesh, followed by an MFEM heat-transfer solve and VTK export.
-
-Use GeoUNED and the Gmsh Python module to regenerate the geometry and mesh. Install the Omega_h command-line tools for mesh conversion. Running transport requires a PUMITally-enabled OpenMC build and an ENDF/B-VIII.0 HDF5 cross-section library. Building the heat-transfer tools requires CMake, a C++17 compiler, MFEM, VTK, and the HDF5 C++ libraries. The commands below assume you start in this directory.
-
-### 1. Convert OpenMC CSG to STEP
-
-`csg-to-step/` contains the OpenMC geometry and materials used by GeoUNED. The converter enables material fusion and maps the exported STEP labels to the OpenMC material names.
+[csgtostep.py](csg-to-step/csgtostep.py) reads the conversion copies of `geometry.xml` and `materials.xml` and writes `csg-to-step/geometry.stp` with material fusion enabled.
 
 ```sh
 (cd csg-to-step && python csgtostep.py)
 ```
 
-This creates `csg-to-step/geometry.stp`. The top-level `geometry.stp` is the archived STEP input used for the sample mesh.
+### 2. Generate the 6-point Gmsh mesh
 
-### 2. Generate the Gmsh mesh
+[mesh_v2.py](mesh_v2.py) reads the bundled top-level `geometry.stp` and writes `geometry_6pts.msh`. To mesh the STEP generated in step 1, copy it over the top-level STEP in a working copy.
 
 ```sh
 python mesh_v2.py
 ```
 
-The script reads the top-level `geometry.stp`, tags the volumes by material, and writes `geometry_6pts.msh`. The generated mesh is kept outside version control.
+### 3. Convert the Gmsh mesh to Omega_h
 
-### 3. Generate the Omega_h mesh
-
-Convert the Gmsh mesh with Omega_h's `msh2osh`. Use its scaling tool to convert coordinates from millimeters to centimeters for OpenMC. Some installations prefix the scaling and inspection commands with `osh_`.
+Convert the mesh and scale its coordinates from millimeters to centimeters. Check the resulting bounds against `geometry.xml`. Some Omega_h builds name the last two tools `osh_scale` and `osh_describe`. [PUMITally mesh preparation instructions](https://gist.github.com/Fuad-HH/bf16253e70ae0122800f2128b9fd4a8f#file-install-pumi-tally-using-spack-md)
 
 ```sh
 msh2osh geometry_6pts.msh geometry_6pts.osh
@@ -62,45 +40,36 @@ scale geometry_6pts.osh geometry_6pts_cm.osh 0.1
 describe geometry_6pts_cm.osh
 ```
 
-Compare the reported coordinate bounds with the outer surfaces in `geometry.xml` before running transport. Pass the full generated `geometry_6pts_cm.osh/` directory, including its `0.osh` partition and metadata, to OpenMC. This is a regeneration procedure. The exact historical conversion command was not recorded. [PUMITally mesh preparation instructions](https://gist.github.com/Fuad-HH/bf16253e70ae0122800f2128b9fd4a8f#file-install-pumi-tally-using-spack-md)
-
 ### 4. Run PUMITally neutron heating
 
-Create a fresh run directory from the four top-level OpenMC XML inputs.
+Copy the four OpenMC XML inputs into a run directory.
 
 ```sh
 mkdir -p run
 cp geometry.xml materials.xml settings.xml tallies.xml run/
 ```
 
-In `run/materials.xml`, change the `<cross_sections>` path to the index for your local ENDF/B-VIII.0 library. With the PUMITally-enabled `openmc` on your path, run:
+Set `<cross_sections>` in `run/materials.xml` to your local ENDF/B-VIII.0 library index, then run the 10,000-particle case.
 
 ```sh
 (cd run && openmc --heating_tally --ohMesh ../geometry_6pts_cm.osh)
 ```
 
-The archived run under `mesh-06/particles_10000/` retains the original command log, statepoint, summary, and tally text. A fresh run generates the VTK heating field at `run/fluxresult.vtk/pieces/piece_0.vtu`, which is the input to the solver below.
+### 5. Solve heat transfer with MFEM
 
-### 5. Solve the heat-transfer problem with MFEM
+[calc_HT.cpp](heat-transfer/calc_HT.cpp) reads the Gmsh mesh and the PUMITally heating field and writes the native MFEM mesh, temperature, raw tally, and heat-source fields to `run-mfem/`.
 
 ```sh
 cmake -S heat-transfer -B build
 cmake --build build --target calc_HT mfem_to_vtu
 ./build/calc_HT geometry_6pts.msh \
-  run/fluxresult.vtk/pieces/piece_0.vtu \
-  run-mfem
+  run/fluxresult.vtk/pieces/piece_0.vtu run-mfem
 ```
 
-The solver uses the Gmsh mesh and PUMITally heating field and normalizes the heat source to 125 kW. It writes the native MFEM `mesh`, `temperature_C`, `input_flux_raw`, and `heat_source_W_m3` files. All four fields are generated in `run-mfem/`.
-
 ### 6. Export the MFEM result to VTK
+
+[mfem_to_vtu.cpp](heat-transfer/mfem_to_vtu.cpp) writes temperature as point data and raw tally and heat source as cell data. Open the resulting `run-heating.vtu` in ParaView.
 
 ```sh
 ./build/mfem_to_vtu run-mfem run-heating.vtu
 ```
-
-The converter writes a shared-topology VTU with temperature on mesh points and raw flux and volumetric heat source on cells. Open `run-heating.vtu` in ParaView to inspect the fields.
-
-## Acknowledgments
-
-Dr. Jacob Merson, Center for Scientific Computation (SCOREC): https://scorec.rpi.edu/
