@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<settings>
+  <run_mode>fixed source</run_mode>
+  <particles>10000</particles>
+  <batches>1</batches>
+  <inactive>0</inactive>
+
+  <cutoff>
+	<time_neutron>1.0e-3</time_neutron>
+  </cutoff>
+
+  <source type="independent" strength="1.0" particle="neutron">
+    <space type="fission">
+      <parameters>-32.13 -10.71 -107.1 10.71 32.13 85.68</parameters>
+    </space>
+  </source>
+
+  <output>
+    <summary>true</summary>
+    <tallies>true</tallies>
+  </output>
+
+  <energy_mode>continuous-energy</energy_mode>
+  <event_based>true</event_based>
+  <max_particles_in_flight>10000</max_particles_in_flight>
+
+  <volume_calc>
+    <domain_type>material</domain_type>
+    <domain_ids>1 2 3 4 5 6 7</domain_ids>
+    <samples>1000000000</samples>
+    <lower_left>-32.13 -32.13 -107.1</lower_left>
+    <upper_right>32.13 32.13 107.1</upper_right>
+  </volume_calc>
+</settings>

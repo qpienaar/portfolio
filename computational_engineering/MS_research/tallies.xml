@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<tallies>
+    
+    <filter id="1" type="material">
+      <bins>1 2 3 4 5 6 7</bins>
+    </filter>
+
+    <tally id="1" name="Material-integrated flux">
+      <filters>1</filters>
+      <scores>heating</scores>
+    </tally>
+
+    
+    <tally id="4" name="Model totals">
+      <scores>heating</scores>
+    </tally>
+
+  </tallies>

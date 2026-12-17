@@ -1,0 +1,7 @@
+/build/
+/geometry_6pts.msh
+/geometry_6pts.osh/
+/geometry_6pts_cm.osh/
+/run/
+/run-mfem/
+/run-heating.vtu

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<materials>
+  <!-- Continuous-energy ENDF/B-VIII.0 data installed for OpenMC. -->
+	<cross_sections>/users/pienaq/lore.scorec.rpi.edu/c5ce_heating/endfb-viii.0-hdf5/cross_sections.xml</cross_sections>
+
+  <!-- Values below are absolute atom densities in atom/barn-cm from
+       Table 4 of the C5CE paper; units="sum" preserves those values. -->
+  <material id="1" name="UO2">
+    <density units="sum"/>
+    <nuclide name="O16" ao="0.04585265389377734"/>
+    <nuclide name="O17" ao="1.7419604031574338e-5"/>
+    <nuclide name="O18" ao="9.19424166352541e-5"/>
+    <nuclide name="U235" ao="0.0007217486041189947"/>
+    <nuclide name="U238" ao="0.02224950230720295"/>
+  </material>
+
+  <!-- The paper's C5CE model replaces each MOX material with enriched UO2. -->
+  <material id="2" name="MOX_4_3pct">
+    <density units="sum"/>
+    <nuclide name="O16" ao="0.04589711643122753"/>
+    <nuclide name="O17" ao="1.743649552488715e-5"/>
+    <nuclide name="O18" ao="9.203157163056531e-5"/>
+    <nuclide name="U235" ao="0.0003750264168772414"/>
+    <nuclide name="U238" ao="0.02262319599228636"/>
+  </material>
+
+  <material id="3" name="MOX_7_0pct">
+    <density units="sum"/>
+    <nuclide name="O16" ao="0.04583036614158277"/>
+    <nuclide name="O17" ao="1.741113682662514e-5"/>
+    <nuclide name="O18" ao="9.189772587857765e-5"/>
+    <nuclide name="U235" ao="0.0005581382302893396"/>
+    <nuclide name="U238" ao="0.022404154012604437"/>
+  </material>
+
+  <material id="4" name="MOX_8_7pct">
+    <density units="sum"/>
+    <nuclide name="O16" ao="0.04585265389377734"/>
+    <nuclide name="O17" ao="1.7419604031574338e-5"/>
+    <nuclide name="O18" ao="9.19424166352541e-5"/>
+    <nuclide name="U235" ao="0.0007217486041189947"/>
+    <nuclide name="U238" ao="0.02224950230720295"/>
+  </material>
+
+  <!-- Guide tube, fission chamber, and moderator intentionally use the
+       same water composition in the paper's simplified C5CE problem. -->
+  <material id="5" name="Fission_Chamber">
+    <density units="sum"/>
+    <nuclide name="H1" ao="0.050347844752850625"/>
+    <nuclide name="H2" ao="7.842394716362082e-6"/>
+    <nuclide name="O16" ao="0.025117935412784034"/>
+    <nuclide name="O17" ao="9.542402714463945e-6"/>
+    <nuclide name="O18" ao="5.03657582849965e-5"/>
+  </material>
+
+  <material id="6" name="Guide_Tube">
+    <density units="sum"/>
+    <nuclide name="H1" ao="0.050347844752850625"/>
+    <nuclide name="H2" ao="7.842394716362082e-6"/>
+    <nuclide name="O16" ao="0.025117935412784034"/>
+    <nuclide name="O17" ao="9.542402714463945e-6"/>
+    <nuclide name="O18" ao="5.03657582849965e-5"/>
+  </material>
+
+  <material id="7" name="Water">
+    <density units="sum"/>
+    <nuclide name="H1" ao="0.050347844752850625"/>
+    <nuclide name="H2" ao="7.842394716362082e-6"/>
+    <nuclide name="O16" ao="0.025117935412784034"/>
+    <nuclide name="O17" ao="9.542402714463945e-6"/>
+    <nuclide name="O18" ao="5.03657582849965e-5"/>
+  </material>
+
+  <material id="8" name="Control Rod">
+    <density units="sum"/>
+    <nuclide name="Ag107" ao="0.023523285675833942"/>
+    <nuclide name="Ag109" ao="0.02185429814297804"/>
+    <nuclide name="In113" ao="0.0003421922042655644"/>
+    <nuclide name="In115" ao="0.007651085167039375"/>
+    <nuclide name="Cd106" ao="3.38816276451386e-5"/>
+    <nuclide name="Cd108" ao="2.4166172970990425e-5"/>
+    <nuclide name="Cd110" ao="0.0003393605596264083"/>
+    <nuclide name="Cd111" ao="0.0003482051612205208"/>
+    <nuclide name="Cd112" ao="0.0006561061533306398"/>
+    <nuclide name="Cd113" ao="0.00033274751904988726"/>
+    <nuclide name="Cd114" ao="0.0007825159207295705"/>
+    <nuclide name="Cd116" ao="0.00020443276053837845"/>
+  </material>
+</materials>
