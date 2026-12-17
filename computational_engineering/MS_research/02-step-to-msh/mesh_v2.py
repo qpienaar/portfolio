@@ -1,8 +1,12 @@
-"This file builds on mesh.py by creating 2 more meshes of geometry.stp with increasing fidelity"
+"""Generate the 6-point Gmsh mesh from a STEP model."""
+
+import argparse
 
 import gmsh
 
-input = "geometry.stp"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("step", nargs="?", default="geometry.stp", help="input STEP file")
+args = parser.parse_args()
 material_runs = [
       (1, "UO2", 528),
       (2, "MOX_4_3pct", 128),
@@ -17,7 +21,7 @@ material_runs = [
 print("Importing geometry...")
 gmsh.initialize()
 gmsh.model.add("geometry")
-imported_entities = gmsh.model.occ.importShapes(input)
+imported_entities = gmsh.model.occ.importShapes(args.step)
 gmsh.model.occ.synchronize()
 
 # mesh settings

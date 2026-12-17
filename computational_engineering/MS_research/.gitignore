@@ -1,7 +1,8 @@
 /build/
-/geometry_6pts.msh
-/geometry_6pts.osh/
-/geometry_6pts_cm.osh/
-/run/
-/run-mfem/
-/run-heating.vtu
+/01-csg-to-step/geometry.stp
+/02-step-to-msh/geometry_6pts.msh
+/03-msh-to-osh/geometry_6pts.osh/
+/03-msh-to-osh/geometry_6pts_cm.osh/
+/04-pumitally/run/
+/05-mfem/run-mfem/
+/06-vtk/run-heating.vtu

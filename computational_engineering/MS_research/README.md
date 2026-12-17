@@ -8,68 +8,74 @@ For decades, simulation and modeling in the nuclear community have coalesced aro
 
 ## Directory layout
 
-The top level contains the C5CE OpenMC inputs, the reference STEP model, and the Gmsh script. `csg-to-step/` contains the fused STEP converter and its inputs. `mesh-06/particles_10000/` contains archived run logs and tally summaries. `heat-transfer/` contains the MFEM solver and the VTU converter.
+The six numbered folders match the six steps below. Generated files stay with the step that produces them. The `archive/` subfolders hold reference outputs and logs from the original run.
 
 ## Replicate the 6-point C5CE neutron-heating case
 
-Run the following six steps from this directory. You’ll need GeoUNED, the Gmsh Python module, the Omega_h CLI, PUMITally-enabled OpenMC, and an ENDF/B-VIII.0 HDF5 cross-section library. The C++ tools require CMake, a C++17 compiler, MFEM, VTK, and HDF5 C++ libraries.
+Run the commands from this directory. You’ll need GeoUNED, the Gmsh Python module, the Omega_h CLI, PUMITally-enabled OpenMC, and an ENDF/B-VIII.0 HDF5 cross-section library. The C++ tools require CMake, a C++17 compiler, MFEM, VTK, and HDF5 C++ libraries.
 
 ### 1. Convert OpenMC CSG to fused STEP
 
-[csgtostep.py](csg-to-step/csgtostep.py) reads the conversion copies of `geometry.xml` and `materials.xml` and writes `csg-to-step/geometry.stp` with material fusion enabled.
+[01-csg-to-step/csgtostep.py](01-csg-to-step/csgtostep.py) reads the OpenMC geometry and materials in its folder and writes a fused `geometry.stp`.
 
 ```sh
-(cd csg-to-step && python csgtostep.py)
+(cd 01-csg-to-step && python csgtostep.py)
 ```
 
 ### 2. Generate the 6-point Gmsh mesh
 
-[mesh_v2.py](mesh_v2.py) reads the bundled top-level `geometry.stp` and writes `geometry_6pts.msh`. To mesh the STEP generated in step 1, copy it over the top-level STEP in a working copy.
+[02-step-to-msh/mesh_v2.py](02-step-to-msh/mesh_v2.py) writes `02-step-to-msh/geometry_6pts.msh`.
 
 ```sh
-python mesh_v2.py
+(cd 02-step-to-msh && python mesh_v2.py ../01-csg-to-step/geometry.stp)
 ```
+
+To start from the bundled reference STEP, run the same command with no STEP argument.
 
 ### 3. Convert the Gmsh mesh to Omega_h
 
-Convert the mesh and scale its coordinates from millimeters to centimeters. Check the resulting bounds against `geometry.xml`. Some Omega_h builds name the last two tools `osh_scale` and `osh_describe`. [PUMITally mesh preparation instructions](https://gist.github.com/Fuad-HH/bf16253e70ae0122800f2128b9fd4a8f#file-install-pumi-tally-using-spack-md)
+In [03-msh-to-osh](03-msh-to-osh), convert the mesh, scale it from millimeters to centimeters, and check the resulting bounds against `04-pumitally/geometry.xml`. Some Omega_h builds call the last two tools `osh_scale` and `osh_describe`. [PUMITally mesh preparation instructions](https://gist.github.com/Fuad-HH/bf16253e70ae0122800f2128b9fd4a8f#file-install-pumi-tally-using-spack-md)
 
 ```sh
-msh2osh geometry_6pts.msh geometry_6pts.osh
-scale geometry_6pts.osh geometry_6pts_cm.osh 0.1
-describe geometry_6pts_cm.osh
+(
+  cd 03-msh-to-osh &&
+  msh2osh ../02-step-to-msh/geometry_6pts.msh geometry_6pts.osh &&
+  scale geometry_6pts.osh geometry_6pts_cm.osh 0.1 &&
+  describe geometry_6pts_cm.osh
+)
 ```
 
 ### 4. Run PUMITally neutron heating
 
-Copy the four OpenMC XML inputs into a run directory.
+Copy the four OpenMC XML inputs from [04-pumitally](04-pumitally) into a run directory.
 
 ```sh
-mkdir -p run
-cp geometry.xml materials.xml settings.xml tallies.xml run/
+mkdir -p 04-pumitally/run
+cp 04-pumitally/geometry.xml 04-pumitally/materials.xml \
+  04-pumitally/settings.xml 04-pumitally/tallies.xml 04-pumitally/run/
 ```
 
-Set `<cross_sections>` in `run/materials.xml` to your local ENDF/B-VIII.0 library index, then run the 10,000-particle case.
+Set `<cross_sections>` in `04-pumitally/run/materials.xml` to your local ENDF/B-VIII.0 library index, then run the 10,000-particle case.
 
 ```sh
-(cd run && openmc --heating_tally --ohMesh ../geometry_6pts_cm.osh)
+(cd 04-pumitally/run && openmc --heating_tally --ohMesh ../../03-msh-to-osh/geometry_6pts_cm.osh)
 ```
 
 ### 5. Solve heat transfer with MFEM
 
-[calc_HT.cpp](heat-transfer/calc_HT.cpp) reads the Gmsh mesh and the PUMITally heating field and writes the native MFEM mesh, temperature, raw tally, and heat-source fields to `run-mfem/`.
+[05-mfem/calc_HT.cpp](05-mfem/calc_HT.cpp) reads the Gmsh mesh and PUMITally heating field and writes the native MFEM mesh, temperature, raw tally, and heat source to `05-mfem/run-mfem/`. If CMake cannot locate your installed libraries, pass their installation prefixes with `-DCMAKE_PREFIX_PATH`.
 
 ```sh
-cmake -S heat-transfer -B build
+cmake -S . -B build
 cmake --build build --target calc_HT mfem_to_vtu
-./build/calc_HT geometry_6pts.msh \
-  run/fluxresult.vtk/pieces/piece_0.vtu run-mfem
+./build/calc_HT 02-step-to-msh/geometry_6pts.msh \
+  04-pumitally/run/fluxresult.vtk/pieces/piece_0.vtu 05-mfem/run-mfem
 ```
 
 ### 6. Export the MFEM result to VTK
 
-[mfem_to_vtu.cpp](heat-transfer/mfem_to_vtu.cpp) writes temperature as point data and raw tally and heat source as cell data. Open the resulting `run-heating.vtu` in ParaView.
+[06-vtk/mfem_to_vtu.cpp](06-vtk/mfem_to_vtu.cpp) exports temperature as point data and raw tally and heat source as cell data. Open `06-vtk/run-heating.vtu` in ParaView.
 
 ```sh
-./build/mfem_to_vtu run-mfem run-heating.vtu
+./build/mfem_to_vtu 05-mfem/run-mfem 06-vtk/run-heating.vtu
 ```

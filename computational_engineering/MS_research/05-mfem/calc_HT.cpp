@@ -169,7 +169,7 @@ int main(int argc, char *argv[]){
         mesh_file = positional_arguments[0];
     } else {
         mesh_file = (
-            source_dir / "../geometry_specification/geometry_6pts.msh"
+            source_dir / "02-step-to-msh/geometry_6pts.msh"
         ).lexically_normal().string();
     }
 
@@ -179,8 +179,7 @@ int main(int argc, char *argv[]){
     } else {
         vtk_file = (
             source_dir
-            / "results/runs/2026-10-10_regenerated-v1/"
-              "source-data/pumitally/mesh-06/particles_10000/"
+            / "04-pumitally/run/"
               "fluxresult.vtk/pieces/piece_0.vtu"
         ).string();
     }
@@ -189,7 +188,7 @@ int main(int argc, char *argv[]){
     if (positional_arguments.size() > 2) {
         output_name = positional_arguments[2];
     } else {
-        output_name = "mfem_unscaled_mesh";
+        output_name = (source_dir / "05-mfem/run-mfem").string();
     }
 
     MFEM_VERIFY(fs::is_regular_file(mesh_file), "Mesh file not found: " << mesh_file);
