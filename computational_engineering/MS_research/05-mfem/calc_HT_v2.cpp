@@ -91,10 +91,10 @@ int main(int argc, char *argv[]){
         return 2;
     }
 
-    const fs::path source_dir(CALC_HT_SOURCE_DIR);
+    const fs::path source_dir = fs::current_path();
     const string mesh_file = argc > 1
         ? argv[1]
-        : (source_dir / "../geometry_specification/geometry_6pts.msh")
+        : (source_dir / "02-step-to-msh/geometry_6pts.msh")
               .lexically_normal().string();
     const string statepoint_file = argc > 2
         ? argv[2]

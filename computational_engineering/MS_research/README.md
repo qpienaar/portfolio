@@ -8,7 +8,7 @@ For decades, simulation and modeling in the nuclear community have coalesced aro
 
 ## Directory layout
 
-The six numbered folders match the six steps below. Generated files stay with the step that produces them. The `archive/` subfolders hold reference outputs and logs from the original run.
+The six numbered folders match the six steps below. Generated files stay with the step that produces them.
 
 ## Replicate the 6-point C5CE neutron-heating case
 

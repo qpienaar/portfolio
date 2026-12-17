@@ -161,8 +161,8 @@ int main(int argc, char *argv[]){
         return 2;
     }
 
-    // Resolve defaults from the source directory, not the caller's working directory.
-    const fs::path source_dir(CALC_HT_SOURCE_DIR);
+    // Default paths are relative to the workflow directory.
+    const fs::path source_dir = fs::current_path();
 
     string mesh_file;
     if (positional_arguments.size() > 0) {
