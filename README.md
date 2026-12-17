@@ -4,19 +4,6 @@ This repository is a compilation of repersentative projects from my time studyin
 
 quinten.pienaar@gmail.com
 
-## Repository Organization
-
-| Field | Content |
-| --- | --- |
-| [Computational Engineering](computational_engineering/) | CFD, scientific machine learning, parallel computing, numerical design optimization, and MS research. |
-| [Controls and Robotics](controls_and_robotics/) | Mechatronics, modeling and control of dynamical systems, and robotics. |
-
-## Resume
-
-[View or download the full-resolution resume](one_pagerF26.pdf)
-
-[![Quinten Pienaar Resume](one_pagerF26.png)](one_pagerF26.pdf)
-
 ## Featured Projects
 
 | Project | Area | Summary |
